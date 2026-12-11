@@ -51,6 +51,9 @@ def main():
         uid = hashlib.sha1(f'{a}-{d}'.encode()).hexdigest()[:20]
         redove += ['BEGIN:VEVENT', f'UID:{uid}@mezinska-poshtalyon', f'DTSTAMP:{a}T000000Z', f'DTSTART;VALUE=DATE:{a}',
                    f'DTEND;VALUE=DATE:{d}', 'SUMMARY:Not available', 'END:VEVENT']
+    # Booking не приема празен календар → едно безобидно събитие в миналото
+    redove += ['BEGIN:VEVENT', 'UID:pazach-2020@mezinska-poshtalyon', 'DTSTAMP:20200101T000000Z', 'DTSTART;VALUE=DATE:20200101',
+               'DTEND;VALUE=DATE:20200102', 'SUMMARY:Not available', 'END:VEVENT']
     redove.append('END:VCALENDAR')
     novo = '\r\n'.join(redove) + '\r\n'
     staro = open(IZHOD, encoding='utf-8').read() if os.path.exists(IZHOD) else ''
