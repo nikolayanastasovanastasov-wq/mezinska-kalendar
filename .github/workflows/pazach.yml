@@ -1,0 +1,21 @@
+name: Пазач (работи ли сървърът на приложението)
+# Ако спре самият сървър/cron на app.spavillamezinska.com, той не може да прати известие.
+# Тази проверка го прави отвън: при проблем задачата „пада“ и GitHub праща имейл.
+on:
+  schedule:
+    - cron: '23 * * * *'   # всеки час
+  workflow_dispatch:
+permissions: {}
+jobs:
+  puls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Пулсът на сървъра (cron на 15 мин)
+        run: |
+          for i in 1 2 3; do
+            if curl -fsS -m 30 https://app.spavillamezinska.com/puls.php; then exit 0; fi
+            sleep 60
+          done
+          echo "::error::Сървърът на приложението Мезинска не отговаря или стражът е спрял"
+          exit 1
