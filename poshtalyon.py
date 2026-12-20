@@ -2,18 +2,29 @@
 """Пощальонът: събира заетите дати от приложението (телефон/Viber) и от сайта (собствените му резервации и
 затворени дни) и ги публикува като един календар само със „Заето“ — за Booking, който не приема линкове от хостинга.
 Ако някой източник не отговори правилно, НЕ пише нищо (иначе Booking би отворил датите)."""
-import hashlib, os, re, sys, urllib.request, datetime
+import hashlib, os, re, sys, time, urllib.request, datetime
 
 IZTOCHNICI = {'prilozhenie': os.environ.get('MZ_APP_ICAL', ''), 'sait': os.environ.get('MZ_SAIT_ICAL', '')}
 IZHOD = os.environ.get('MZ_IZHOD', 'kalendar.ics')
 
-def vzemi(url):
-    req = urllib.request.Request(url, headers={'User-Agent': 'Mezinska-Poshtalyon/1.0'})
+def vzemi1(url):
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mezinska-Poshtalyon/1.0', 'Cache-Control': 'no-cache'})
     with urllib.request.urlopen(req, timeout=30) as r:
+        kod, vid = r.status, r.headers.get('Content-Type', '')
         t = r.read().decode('utf-8', 'replace')
     if 'BEGIN:VCALENDAR' not in t or 'END:VCALENDAR' not in t:
-        raise ValueError('не е календар')
+        nachalo = re.sub(r'\s+', ' ', t[:160])
+        raise ValueError(f'не е календар (HTTP {kod}, {vid or "без вид"}, {len(t)} знака: «{nachalo}»)')
     return t
+
+def vzemi(url, opiti=3):
+    """Хостингът понякога връща празно/друго за миг → до 3 опита през 20 с, преди да се откажем."""
+    for i in range(1, opiti + 1):
+        try: return vzemi1(url)
+        except Exception as ex:
+            print(f'  опит {i}: {ex}', flush=True)
+            if i == opiti: raise
+            time.sleep(20)
 
 def sabitiya(txt):
     txt = re.sub(r'\r?\n[ \t]', '', txt.replace('\r\n', '\n'))
