@@ -67,7 +67,7 @@ def main():
                'DTEND;VALUE=DATE:20200102', 'SUMMARY:Not available', 'END:VEVENT']
     redove.append('END:VCALENDAR')
     novo = '\r\n'.join(redove) + '\r\n'
-    staro = open(IZHOD, encoding='utf-8').read() if os.path.exists(IZHOD) else ''
+    staro = open(IZHOD, encoding='utf-8', newline='').read() if os.path.exists(IZHOD) else ''
     if novo != staro:
         open(IZHOD, 'w', encoding='utf-8', newline='').write(novo)
     print(f'{len(periodi)} периода; {"променен" if novo != staro else "без промяна"}')
